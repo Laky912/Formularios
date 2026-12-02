@@ -1,43 +1,30 @@
 # Formularios — Portal de solicitudes
 
-Web de convocatorias para Staff y Media, preparada para GitHub Pages y Supabase.
+Portal público con panel privado. GitHub Pages aloja la web y Cloudflare Workers + KV recibe y almacena las candidaturas. No utiliza Supabase, correo electrónico ni una base de datos SQL.
 
 ## Incluye
-- Portal público que muestra únicamente convocatorias activas.
-- Plantillas iniciales: Helper, Moderador, Administrador, Media y Desarrollador (20 preguntas cada una).
-- Formularios personalizados desde el panel de administración.
-- Activación y desactivación de convocatorias.
-- Envío y revisión privada de solicitudes, con estados pendiente, aceptada y rechazada.
-- Políticas RLS para que solo las cuentas autorizadas administren y lean las solicitudes.
+- Convocatorias públicas: solo se muestran los formularios activos.
+- Plantillas iniciales Helper, Moderador, Administrador, Media y Desarrollador, con 20 preguntas cada una y desactivadas inicialmente.
+- Panel privado con contraseña, gestión de formularios y candidaturas.
+- Revisión de respuestas, cambio de estado y borrado de solicitudes.
+- Las candidaturas se guardan en Cloudflare KV y no existe una ruta pública para consultarlas.
 
-## 1. Crear la base de datos
-1. Crea un proyecto en [Supabase](https://supabase.com/).
-2. Abre **SQL Editor**.
-3. Copia y ejecuta el contenido completo de `supabase-schema.sql`.
-4. En **Authentication > Users**, crea tu usuario administrador.
-5. Copia el UUID de ese usuario y ejecuta en SQL Editor:
-   ```sql
-   insert into public.admin_users (user_id) values ('TU-UUID');
-   ```
+## Configuración de Cloudflare
+1. Crea una cuenta en https://dash.cloudflare.com/.
+2. En Workers & Pages > KV, crea un namespace llamado FORMULARIOS.
+3. Crea un Worker llamado formularios-privado y pega el archivo cloudflare/worker.js en su editor.
+4. En Settings > Bindings, añade una binding KV: variable STORAGE, namespace FORMULARIOS.
+5. En Settings > Variables and Secrets, añade los secretos ADMIN_PASSWORD (contraseña larga y exclusiva) y AUTH_SECRET (cadena aleatoria de al menos 32 caracteres).
+6. Añade la variable ALLOWED_ORIGIN con el origen exacto https://laky912.github.io.
+7. Despliega el Worker y copia su URL.
 
-## 2. Conectar la web
-En Supabase, entra en **Project Settings > API** (o Connect) y copia la URL del proyecto y la clave pública anon/publishable. En `app.js`, rellena:
-```js
-const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
-const SUPABASE_ANON_KEY = "TU-CLAVE-PUBLICA";
-```
-La clave pública está diseñada para estar en el navegador; la seguridad depende de las políticas RLS. **Nunca introduzcas la clave `service_role` en GitHub ni en el código de la web.**
+En app.js sustituye la URL de API_BASE por la URL real del Worker. No introduzcas contraseñas ni secretos en app.js.
 
-## 3. Activar GitHub Pages
-1. En GitHub abre **Settings > Pages**.
-2. En **Build and deployment**, selecciona **Deploy from a branch**.
-3. Elige la rama `main` y la carpeta `/(root)`.
-4. Pulsa **Save** y espera a que termine el despliegue.
+## Publicar GitHub Pages
+En GitHub abre Settings > Pages, selecciona Deploy from a branch, rama main y carpeta /(root). La URL prevista será https://laky912.github.io/Formularios/ cuando Pages esté activado.
 
-La web se publicará en `https://laky912.github.io/Formularios/` cuando Pages esté activado.
-
-## Seguridad y funcionamiento
-GitHub Pages solo aloja el frontend estático; Supabase gestiona autenticación, base de datos y permisos. Las solicitudes no se guardan en GitHub ni en el navegador. El panel exige iniciar sesión y que el UUID del usuario esté en `admin_users`. Los formularios se muestran públicamente solo cuando están activos.
+## Seguridad y límites
+La contraseña y el secreto de firma solo se guardan en Cloudflare. Las sesiones duran 12 horas. La API pública solo devuelve formularios activos; las candidaturas requieren una sesión firmada. Hay un límite básico de cinco envíos por minuto y dirección IP. KV es almacenamiento clave-valor, no una base de datos SQL, y está sujeto a límites del plan de Cloudflare. Protege tu cuenta y elimina los datos personales cuando ya no los necesites.
 
 ## Desarrollo
-Abre `index.html` para revisar la interfaz. Para probar envíos y administración reales, configura primero Supabase siguiendo los pasos anteriores.
+Abre index.html para revisar la interfaz. Para probar envíos y el panel necesitas desplegar el Worker y configurar API_BASE.
