@@ -1,30 +1,27 @@
 # Formularios — Portal de solicitudes
 
-Portal público con panel privado. GitHub Pages aloja la web y Cloudflare Workers + KV recibe y almacena las candidaturas. No utiliza Supabase, correo electrónico ni una base de datos SQL.
+Portal de candidaturas para el equipo y colaboradores. La web está preparada para GitHub Pages y el backend está separado para que las solicitudes no queden expuestas públicamente.
 
-## Incluye
-- Convocatorias públicas: solo se muestran los formularios activos.
-- Plantillas iniciales Helper, Moderador, Administrador, Media y Desarrollador, con 20 preguntas cada una y desactivadas inicialmente.
-- Panel privado con contraseña, gestión de formularios y candidaturas.
-- Revisión de respuestas, cambio de estado y borrado de solicitudes.
-- Las candidaturas se guardan en Cloudflare KV y no existe una ruta pública para consultarlas.
+## Qué incluye
+- Convocatorias públicas: solo aparecen los formularios activos.
+- Plantillas Helper, Moderador, Administrador, Media y Desarrollador, con 20 preguntas cada una y desactivadas inicialmente.
+- Panel privado con acceso mediante contraseña.
+- Gestión de formularios: crear, editar, activar y desactivar.
+- Gestión de candidaturas: revisar respuestas, cambiar su estado y eliminarlas.
+- No se solicita correo electrónico.
 
-## Configuración de Cloudflare
-1. Crea una cuenta en https://dash.cloudflare.com/.
-2. En Workers & Pages > KV, crea un namespace llamado FORMULARIOS.
-3. Crea un Worker llamado formularios-privado y pega el archivo cloudflare/worker.js en su editor.
-4. En Settings > Bindings, añade una binding KV: variable STORAGE, namespace FORMULARIOS.
-5. En Settings > Variables and Secrets, añade los secretos ADMIN_PASSWORD (contraseña larga y exclusiva) y AUTH_SECRET (cadena aleatoria de al menos 32 caracteres).
-6. Añade la variable ALLOWED_ORIGIN con el origen exacto https://laky912.github.io.
-7. Despliega el Worker y copia su URL.
+## Publicación de la web
+El repositorio incluye un flujo de GitHub Actions en `.github/workflows/pages.yml` que publica el contenido de la rama `main` en GitHub Pages. La primera activación de Pages sigue dependiendo de los permisos de configuración del repositorio. Una vez habilitado Pages para usar GitHub Actions, las siguientes actualizaciones se publican automáticamente.
 
-En app.js sustituye la URL de API_BASE por la URL real del Worker. No introduzcas contraseñas ni secretos en app.js.
+URL prevista: https://laky912.github.io/Formularios/
 
-## Publicar GitHub Pages
-En GitHub abre Settings > Pages, selecciona Deploy from a branch, rama main y carpeta /(root). La URL prevista será https://laky912.github.io/Formularios/ cuando Pages esté activado.
+## Estado del backend
+El frontend y el panel están preparados para conectarse a una API, pero el backend aún no está desplegado. Hasta que exista una URL real de API, los envíos no se almacenan y el panel no puede iniciar sesión. No introduzcas contraseñas ni datos reales en esta versión.
 
-## Seguridad y límites
-La contraseña y el secreto de firma solo se guardan en Cloudflare. Las sesiones duran 12 horas. La API pública solo devuelve formularios activos; las candidaturas requieren una sesión firmada. Hay un límite básico de cinco envíos por minuto y dirección IP. KV es almacenamiento clave-valor, no una base de datos SQL, y está sujeto a límites del plan de Cloudflare. Protege tu cuenta y elimina los datos personales cuando ya no los necesites.
+El backend preparado está en `cloudflare/worker.js` y utiliza Cloudflare Workers + KV. Para activarlo hace falta un servicio externo, un espacio KV y secretos privados. GitHub Pages no puede sustituir ese almacenamiento: es alojamiento estático y no debe recibir candidaturas privadas directamente.
+
+## Seguridad
+Las candidaturas contienen datos personales. No se deben guardar en repositorios públicos, Issues ni archivos del frontend. El backend debe validar los datos, limitar envíos y proteger el acceso administrativo. Configura una contraseña exclusiva y un secreto de firma aleatorio cuando se despliegue el servicio.
 
 ## Desarrollo
-Abre index.html para revisar la interfaz. Para probar envíos y el panel necesitas desplegar el Worker y configurar API_BASE.
+Abre `index.html` para revisar la interfaz. La URL de la API se configura en la constante `API_BASE` de `app.js` cuando el backend esté desplegado.
