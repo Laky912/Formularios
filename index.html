@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b14"><meta name="description" content="Portal de solicitudes de staff y media.">
+  <title>Formularios | Portal de solicitudes</title><link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar"><a class="brand" href="#" data-home><span class="brand-mark">F</span><span>FORMULARIOS<small>PORTAL DE SOLICITUDES</small></span></a><nav><a href="#convocatorias">Convocatorias</a><button class="button button-quiet" id="admin-open">Panel de administración</button></nav></header>
+  <main>
+    <section class="hero"><div class="eyebrow"><span class="pulse"></span> PROCESO DE SELECCIÓN</div><h1>Tu próxima etapa<br><span>empieza aquí.</span></h1><p>Consulta las convocatorias disponibles y presenta tu candidatura al equipo. Cada puesto tiene su propio formulario.</p><a class="button button-primary" href="#convocatorias">Ver convocatorias <span>↘</span></a><div class="hero-meta"><span>01 — ELIGE TU ÁREA</span><span>02 — RESPONDE</span><span>03 — ENVÍA TU SOLICITUD</span></div></section>
+    <section class="section" id="convocatorias"><div class="section-heading"><div><div class="eyebrow">OPORTUNIDADES</div><h2>Convocatorias <span>abiertas</span></h2></div><p>Selecciona el puesto que mejor encaje contigo.</p></div><div id="forms-grid" class="forms-grid"><div class="loading">Cargando convocatorias…</div></div></section>
+    <section class="bottom-note"><span class="brand-mark small">F</span><p>Prepara tus respuestas con calma. Queremos conocerte, no leer respuestas perfectas.</p></section>
+  </main>
+  <footer><span>FORMULARIOS © <span id="year"></span></span><span>SELECCIÓN · STAFF & MEDIA</span></footer>
+  <dialog id="application-dialog" class="modal"><div class="modal-head"><div><div class="eyebrow">SOLICITUD</div><h2 id="application-title">Formulario</h2></div><button class="icon-button" data-close="application-dialog" aria-label="Cerrar">×</button></div><div id="application-content"></div></dialog>
+  <dialog id="admin-dialog" class="modal admin-modal"><div class="modal-head"><div><div class="eyebrow">ACCESO RESTRINGIDO</div><h2>Panel de administración</h2></div><button class="icon-button" data-close="admin-dialog" aria-label="Cerrar">×</button></div><div id="admin-content"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body></html>
