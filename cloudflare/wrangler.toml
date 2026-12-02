@@ -1,0 +1,7 @@
+name = "formularios-privado"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+
+[[kv_namespaces]]
+binding = "STORAGE"
+id = "REEMPLAZA_POR_EL_ID_DE_TU_KV"
