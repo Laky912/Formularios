@@ -1,27 +1,27 @@
-# Formularios — Portal de solicitudes
+# Formularios — Portal de candidaturas
 
-Portal de candidaturas para el equipo y colaboradores. La web está preparada para GitHub Pages y el backend está separado para que las solicitudes no queden expuestas públicamente.
+## Funcionamiento solo con GitHub
 
-## Qué incluye
-- Convocatorias públicas: solo aparecen los formularios activos.
-- Plantillas Helper, Moderador, Administrador, Media y Desarrollador, con 20 preguntas cada una y desactivadas inicialmente.
-- Panel privado con acceso mediante contraseña.
-- Gestión de formularios: crear, editar, activar y desactivar.
-- Gestión de candidaturas: revisar respuestas, cambiar su estado y eliminarlas.
-- No se solicita correo electrónico.
+La web está alojada en GitHub Pages. Para recibir candidaturas sin servicios externos, el botón de envío prepara una incidencia nueva en GitHub Issues con las respuestas del formulario. La persona solicitante debe iniciar sesión en GitHub y pulsar **Create issue** para registrar la candidatura.
 
-## Publicación de la web
-El repositorio incluye un flujo de GitHub Actions en `.github/workflows/pages.yml` que publica el contenido de la rama `main` en GitHub Pages. La primera activación de Pages sigue dependiendo de los permisos de configuración del repositorio. Una vez habilitado Pages para usar GitHub Actions, las siguientes actualizaciones se publican automáticamente.
+**Aviso de privacidad:** en este modo las candidaturas son públicas. Cualquier persona puede leer los nombres, usuarios de Discord y respuestas. No se deben incluir contraseñas, datos de contacto privados ni información sensible. El formulario exige aceptar expresamente esta publicación antes de abrir GitHub.
 
-URL prevista: https://laky912.github.io/Formularios/
+## Formularios incluidos
+- Helper
+- Moderador
+- Administrador
+- Media
+- Desarrollador
 
-## Estado del backend
-El frontend y el panel están preparados para conectarse a una API, pero el backend aún no está desplegado. Hasta que exista una URL real de API, los envíos no se almacenan y el panel no puede iniciar sesión. No introduzcas contraseñas ni datos reales en esta versión.
+Las cinco convocatorias están activas por defecto en esta versión. Las preguntas y su disponibilidad se configuran en `app.js`.
 
-El backend preparado está en `cloudflare/worker.js` y utiliza Cloudflare Workers + KV. Para activarlo hace falta un servicio externo, un espacio KV y secretos privados. GitHub Pages no puede sustituir ese almacenamiento: es alojamiento estático y no debe recibir candidaturas privadas directamente.
+## Revisar candidaturas
+El botón «Panel de administración» abre la pestaña Issues del repositorio:
+https://github.com/Laky912/Formularios/issues
 
-## Seguridad
-Las candidaturas contienen datos personales. No se deben guardar en repositorios públicos, Issues ni archivos del frontend. El backend debe validar los datos, limitar envíos y proteger el acceso administrativo. Configura una contraseña exclusiva y un secreto de firma aleatorio cuando se despliegue el servicio.
+Desde GitHub, el propietario puede leer, cerrar o borrar las incidencias. El modo GitHub-only no dispone de un panel privado propio ni de estados privados de aceptación/rechazo.
 
-## Desarrollo
-Abre `index.html` para revisar la interfaz. La URL de la API se configura en la constante `API_BASE` de `app.js` cuando el backend esté desplegado.
+## Limitaciones
+GitHub Pages es alojamiento estático. Sin un servidor externo o un token privado mantenido en un backend, una web pública no puede crear registros automáticamente en el repositorio ni mantener candidaturas privadas. Por eso el envío abre el formulario de creación de Issue y requiere confirmación manual de la persona solicitante.
+
+El código antiguo de Cloudflare ya no se utiliza para recibir candidaturas en este modo.
